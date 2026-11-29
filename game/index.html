@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Clash — a two-player fighting game</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; background: #14081a; height: 100%;
+    font-family: sans-serif;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: #ffd9a0;
+  }
+  h1 { margin: 0 0 8px 0; font-size: 22px; letter-spacing: 2px; color: #ffb347; }
+  canvas {
+    display: block; width: 1280px; height: 720px; max-width: 96vw;
+    max-height: 78vh; background: #2b1a4d; cursor: pointer;
+    box-shadow: 0 0 40px rgba(255, 122, 26, 0.35);
+  }
+  p { margin: 10px 0 0 0; font-size: 14px; text-align: center; line-height: 1.6; }
+  b { color: #ffffff; }
+</style>
+</head>
+<body>
+<h1>EMBER CLASH</h1>
+<canvas id="game" width="1280" height="720"></canvas>
+<p>
+  <b>P1 — Kira the Ember Fox:</b> A/D move · W jump · S block · F light · G heavy · H special<br>
+  <b>P2 — Bram the Coal Bear:</b> Arrow keys move · Up jump · Down block · K light · L heavy · / special<br>
+  Best of 3 rounds · Blocked hits chip 1 HP · Sudden death when both fighters are critical
+</p>
+<script src="src/config.js"></script>
+<script src="src/input.js"></script>
+<script src="src/fighters.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
