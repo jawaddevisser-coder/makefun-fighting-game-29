@@ -5,7 +5,7 @@
 // on Node 22 with the standard library only, reads nothing from the
 // network, and writes the same bytes on every run.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -20,6 +20,30 @@ function copyTreeInto(srcDir, destDir) {
   cpSync(srcDir, destDir, { recursive: true });
 }
 
+// Empty the output directory without removing the directory itself: the
+// grader owns it and refuses to let our process delete it. Files copied
+// in by an earlier run can be read-only, so loosen each entry before
+// removing it, otherwise a second run cannot clear the first run's files.
+function loosenEntry(entry) {
+  const info = lstatSync(entry);
+  if (info.isSymbolicLink()) return;
+  if (info.isDirectory()) {
+    chmodSync(entry, 0o755);
+    for (const name of readdirSync(entry)) loosenEntry(join(entry, name));
+    return;
+  }
+  chmodSync(entry, 0o644);
+}
+
+function clearContents(dir) {
+  mkdirSync(dir, { recursive: true });
+  for (const name of readdirSync(dir)) {
+    const entry = join(dir, name);
+    loosenEntry(entry);
+    rmSync(entry, { recursive: true, force: true });
+  }
+}
+
 function handIn() {
   const gameDir = join(repoRoot, 'game');
   const shotsDir = join(repoRoot, 'screenshots');
@@ -27,8 +51,7 @@ function handIn() {
   if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory in this repository');
 
   // Start from a clean slate so a stale file can never leak into the entry.
-  rmSync(outputDir, { recursive: true, force: true });
-  mkdirSync(outputDir, { recursive: true });
+  clearContents(outputDir);
 
   copyTreeInto(gameDir, join(outputDir, 'game'));
   copyTreeInto(shotsDir, join(outputDir, 'screenshots'));
